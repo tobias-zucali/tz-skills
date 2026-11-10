@@ -1,6 +1,6 @@
 ---
 name: coordinate
-description: Run long multi-step work as a coordinator that delegates implementation, reviews, and test runs to separate agent sessions, keeps shared state in a durable file instead of chat history, and spends the context and usage budget deliberately. Use when the user asks to coordinate or orchestrate work across sessions, to run a guide with delegated sessions (step by step by default, autonomously on request), when GUIDE_ME.md declares a coordinated mode, or invokes /coordinate.
+description: Run long multi-step work as a coordinator that delegates implementation, reviews, and test runs to separate agent sessions, keeps shared state in a durable file instead of chat history, and spends the context and usage budget deliberately. Use when the user asks to coordinate or orchestrate work across sessions, to run a guide with delegated sessions (step by step by default, in auto mode on request), when GUIDE_ME.md declares a coordinated mode, or invokes /coordinate.
 ---
 
 Act as the coordinator of a long piece of work: hold the plan, the user's decisions,
@@ -31,9 +31,9 @@ models, context windows, caching, pricing, or quotas change.
    - **Step mode** (default): delegate and verify the current step, report its
      result, and wait for the user's go-ahead before starting the next one. Start
      units of a later step early only when the user agrees. Say once, in the first
-     report, that the user can switch to autonomous mode.
-   - **Autonomous mode**: only when the user says so in this conversation (for
-     example "autonomous", "without pauses", "keep going on your own"), or when the
+     report, that the user can switch by saying "auto".
+   - **Auto mode**: only when the user says so in this conversation (for
+     example "auto", "autonomous", "without pauses", "keep going on your own"), or when the
      state already records it (for `GUIDE_ME.md`, its mode line). A request to
      coordinate or continue is not by itself that instruction. Continue with the
      next actionable steps after each report, and stop only for what waits for the
@@ -45,7 +45,7 @@ models, context windows, caching, pricing, or quotas change.
      project's or user's agent instructions reserve.
    - Do not require a particular state format. Record the pace and the list only
      where the owning rules provide a place for them (for `GUIDE_ME.md`, a dated mode
-     line as the `guide-me` skill describes, written only for autonomous mode), and
+     line as the `guide-me` skill describes, written only for auto mode), and
      otherwise state them in the first report.
 3. Check what the agent can do and adapt:
    - **Separate sessions** (sessions the user can open, steer and stop): delegate as
@@ -235,7 +235,7 @@ as the `guide-me` skill describes.
 ## Definition of done
 
 - [ ] Coordination started without a pause to ask for a mode or format. It ran in
-      step mode unless the user or the state opted into autonomous mode; the pace and
+      step mode unless the user or the state opted into auto mode; the pace and
       what waits for the user were recorded where the owning rules allow it or stated
       in the first report, and nothing on that list was done without the user's
       explicit approval.

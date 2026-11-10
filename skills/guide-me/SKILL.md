@@ -1,6 +1,6 @@
 ---
 name: guide-me
-description: Step-by-step guided walkthrough of a task list, setup process, or multi-part goal. Breaks work into reportable steps, tracks done/open state in GUIDE_ME.md, and pauses for confirmation after each step unless the user has set an autonomous mode; also keeps long-running multi-track programmes resumable. Use when the user wants to be walked/guided through something, asks to go step by step, or invokes /guide-me.
+description: Step-by-step guided walkthrough of a task list, setup process, or multi-part goal. Breaks work into reportable steps, tracks done/open state in GUIDE_ME.md, and pauses for confirmation after each step unless the user has set auto mode; also keeps long-running multi-track programmes resumable. Use when the user wants to be walked/guided through something, asks to go step by step, or invokes /guide-me.
 ---
 
 Guide the user through a task (a TODO list, a setup process, a migration, anything
@@ -73,7 +73,7 @@ it with the user. This is a real planning pass, not a rubber stamp:
 
 For each step, in order:
 
-1. Do the work for that step only — do not start the next step's work (in autonomous
+1. Do the work for that step only — do not start the next step's work (in auto
    mode, independent steps may run together; see [Pace modes](#pace-modes)). If the step
    hands the user a URL, target, or value to act on, verify it live first (it
    resolves, it matches what's documented) rather than reciting it unchecked from a
@@ -83,7 +83,7 @@ For each step, in order:
    the `GUIDE_ME.md` update; skipping it is easy to do silently and easy to miss.
 3. Report the concrete result of this step (what happened, what it produced, any
    problems hit) — concisely, no filler.
-4. **Stop and wait** (step mode; for autonomous mode see [Pace modes](#pace-modes)).
+4. **Stop and wait** (step mode; for auto mode see [Pace modes](#pace-modes)).
    Do not proceed to the next step until the user explicitly
    confirms (e.g. "next", "continue", "looks good") or gives feedback that changes
    the plan. This holds even under a general "keep going without asking" remark in
@@ -127,11 +127,13 @@ continuing, no separate approval round needed.
 The user sets the pace; the mode line at the top of `GUIDE_ME.md` records it.
 
 - **Step mode** (default, no mode line needed): every step ends with item 4 above.
-- **Autonomous mode**: only on an explicit user instruction to run the guide without
+- **Auto mode**: only on an explicit user instruction to run the guide without
   confirmation pauses. Record it as a mode line with the date of that instruction and
   the list of what still waits for the user, for example:
-  `Mode: autonomous (user instruction 2026-10-26); waits for the user: commits, pushes,
+  `Mode: auto (user instruction 2026-10-26); waits for the user: commits, pushes,
   outgoing messages, the user's own decisions.`
+  When telling the user how to switch, name it "auto". An existing mode line that
+  says "autonomous" means auto mode.
   In this mode, after reporting a step's result, continue with the next open step.
   Steps that do not depend on each other may run together or in parallel, and the
   results of several small steps may share one report and one `GUIDE_ME.md` update.
@@ -146,7 +148,7 @@ The user sets the pace; the mode line at the top of `GUIDE_ME.md` records it.
 ## 4. Track state in GUIDE_ME.md
 
 Keep `GUIDE_ME.md` in the current working directory as the durable source of truth,
-updated after every step (not just at the end; in autonomous mode, steps finished in
+updated after every step (not just at the end; in auto mode, steps finished in
 the same turn share one update). Suggested format:
 
 ```markdown
@@ -289,7 +291,7 @@ programme is done.
       authorized starting the next agreed open step without a redundant permission
       question, unless that step required distinct authorization.
 - [ ] In step mode, no step's work started before the user confirmed the previous
-      one, except where the user's own feedback changed the plan. In autonomous mode,
+      one, except where the user's own feedback changed the plan. In auto mode,
       a dated mode line records the user's instruction and what waits for the user,
       and nothing on that list was done without the user's approval.
 - [ ] Any mid-execution plan revision — whether from user feedback or from something
