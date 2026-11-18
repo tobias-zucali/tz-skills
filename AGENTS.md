@@ -14,7 +14,10 @@ reads this format, independent of that packaging.
 - Before writing or editing any `SKILL.md`, read `docs/SKILL_DESIGN.md` —
   frontmatter conventions, the Definition of done section, and the
   cross-agent portability rule.
-- There is no build step or test suite — this is a markdown-only repo.
+- The project-work tools use Python 3.9+ and the pinned dependency in
+  `skills/project-work/scripts/requirements.txt`. Run their behavioral tests with
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` in that
+  tools environment. Other skills use Markdown instructions.
   Structurally validate every changed skill with
   `uv run --with pyyaml python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py <skill-directory>`.
   Run this command normally first. If it fails because the sandbox cannot

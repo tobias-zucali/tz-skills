@@ -24,6 +24,12 @@ across machines instead of copied into each agent's skills directory.
   prose-based judgment, explicitly flagged, if it has none) and suggests
   concrete improvements.
 
+- **project-work** — configure, maintain, migrate and check local projects and
+  tasks. Offers adjustable human-readable and development layouts, archive or
+  compact closure, stable IDs and offline validation.
+- **decision-records** — record and reassess organizational, procurement and
+  architecture choices, using a general or ADR profile and project-owned evidence.
+
 See `docs/SKILL_DESIGN.md` for how to write a skill in this repo, including
 the Definition of done convention that `skill-debug` relies on, and the
 cross-agent portability rule these skills follow.
@@ -197,3 +203,24 @@ release. The versioned commit and its message are the release record.
 3. Validate the skill according to `AGENTS.md`.
 4. Apply the minor version bump required by the release conventions above.
 5. Commit and push, then update the installed plugin locally.
+
+## Project-local workflow skills
+
+The two workflow skills can be used from versioned project copies, including
+sessions without an installed plugin. Their source of truth is this repository.
+Use the setup instructions in `skills/project-work/references/setup.md` to choose
+an adjustable layout and configure record ownership.
+
+```sh
+python3 skills/project-work/scripts/sync_skills.py --source . --revision COMMIT --target PROJECT
+python3 skills/project-work/scripts/sync_skills.py --source . --revision COMMIT --target PROJECT --apply
+python3 PROJECT/.agents/skills/project-work/scripts/sync_skills.py --check --target PROJECT
+```
+
+Synchronization previews by default, pins the source revision and hashes, protects
+local edits, and creates project-relative Claude discovery symlinks. Explicit
+`--revision working-tree` produces an honestly identified content-addressed review
+snapshot. Use a committed source revision for approved distribution. Install the
+pinned Python tool requirements separately from the target application's runtime.
+
+Validate the tools with `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`.

@@ -1,12 +1,14 @@
 {
   "name": "tz-skills",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Tobias Zucali's personal Claude Code skills (tz = Tobias Zucali, not timezone).",
   "skills": [
     "./skills/detect-features",
     "./skills/guide-me",
     "./skills/skill-debug",
     "./skills/grill-me",
-    "./skills/coordinate"
+    "./skills/coordinate",
+    "./skills/project-work",
+    "./skills/decision-records"
   ]
 }
