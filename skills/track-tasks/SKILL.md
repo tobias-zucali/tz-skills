@@ -1,13 +1,14 @@
 ---
-name: project-work
-description: Set up, maintain, migrate, or check local projects and tasks with stable IDs, dependencies, recurring work, and configurable folders. Use for local issue tracking and nontechnical project work; keep domain records in their owning systems.
+name: track-tasks
+description: Set up, maintain, migrate, or check local projects and tasks with stable IDs, dependencies, recurring work, and configurable folders. Use when the user wants to add, update, close, set up, migrate or check tasks, issues or project work in local files, including nontechnical work; keep domain records in their owning systems.
 ---
 
-# Project work
+# Track tasks
 
 Read the project's agent instructions and its named workflow YAML first. Read only
 the affected task, its overview, dependencies and related sources. Use the project
-copy of this skill when its instructions name one. The project controls language,
+copy of this skill when its instructions name one. `SKILL_DIR` below means the
+directory containing this SKILL.md. The project controls language,
 authorization, specialized records and acceptance; this skill owns task mechanics.
 
 ## Set up
@@ -27,7 +28,7 @@ tasks hold detailed outcomes and acceptance; durable facts live in documentation
 The development profile adds commit preparation and implementation evidence. Use
 the general profile for nontechnical work, including work without Git.
 
-For consequential choices, use the configured decision-records skill if available,
+For consequential choices, use the configured record-decision skill if available,
 or read the project's decision rules. A task's closure requires verified acceptance;
 software tests, physical actions and financial writes follow project authorization.
 
@@ -40,7 +41,7 @@ status folders is a migration too. Preserve stable IDs, ownership and references
 
 ## Check
 
-Run `python3 SKILL_DIR/scripts/project_work.py check --root PROJECT --config CONFIG`.
+Run `python3 SKILL_DIR/scripts/track_tasks.py check --root PROJECT --config CONFIG`.
 Install `scripts/requirements.txt` into a separate tools environment when needed;
 checks are offline after setup. Use that environment's Python for all tool commands.
 Run `sync_skills.py --check --target PROJECT` to check vendored skill integrity.

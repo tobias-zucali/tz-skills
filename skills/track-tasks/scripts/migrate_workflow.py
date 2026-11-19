@@ -44,7 +44,8 @@ def plan_migration(root, filename, decisions=None, from_config=None):
     root = Path(root).resolve()
     target = config(root, filename)
     source = config(root, from_config) if from_config else target
-    original = {str(p.relative_to(root)): p.read_bytes() for p in markdown_files(root)}
+    exclude = {*target["exclude"], *source["exclude"]}
+    original = {str(p.relative_to(root)): p.read_bytes() for p in markdown_files(root, exclude)}
     for name in {filename, from_config} - {None}:
         original[name] = safe_path(root, name).read_bytes()
     result = dict(original)
@@ -97,8 +98,13 @@ def plan_migration(root, filename, decisions=None, from_config=None):
                 body = "\n" + re.sub(r"^(?:Issue ID|Blocked by):[^\n]*\n", "", text, flags=re.M).lstrip()
             else:
                 data, body, _ = task(text)
+                for key in ("id", "dependencies", "related"):
+                    if key not in data:
+                        raise WorkflowError(f"{old_path}: missing frontmatter key {key}")
                 identifier = data["id"]
                 dependencies = data["dependencies"]
+                if not prefix(identifier) or not isinstance(dependencies, list) or not isinstance(data["related"], list):
+                    raise WorkflowError(f"{old_path}: invalid id, dependencies or related")
             if identifier in before:
                 raise WorkflowError(f"duplicate input ID: {identifier}")
             before[identifier] = {"state": state, "dependencies": dependencies, "related": data.get("related", [])}
@@ -165,7 +171,7 @@ def plan_migration(root, filename, decisions=None, from_config=None):
         old_name = reverse_moves.get(name, name)
         result[name] = rewrite_links(raw.decode(), old_name, name, moves, root).encode()
     changes = {name: result.get(name) for name in set(original) | set(result) if original.get(name) != result.get(name)}
-    with tempfile.TemporaryDirectory(prefix="project-work-candidate-") as temp:
+    with tempfile.TemporaryDirectory(prefix="track-tasks-candidate-") as temp:
         candidate = Path(temp)
         for name, raw in result.items():
             dest = safe_path(candidate, name)
@@ -188,9 +194,9 @@ def plan_migration(root, filename, decisions=None, from_config=None):
     return summary, changes, original
 
 
-def apply_changes(root, changes, original):
+def apply_changes(root, changes, original, exclude=()):
     root = Path(root).resolve()
-    current_markdown = {str(p.relative_to(root)) for p in markdown_files(root)}
+    current_markdown = {str(p.relative_to(root)) for p in markdown_files(root, exclude)}
     expected_markdown = {name for name in original if name.endswith(".md")}
     if current_markdown != expected_markdown:
         raise WorkflowError("source inventory changed since preview")

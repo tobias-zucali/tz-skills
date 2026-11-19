@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Preview and synchronize pinned project-work/decision-records copies, offline."""
+"""Preview and synchronize pinned track-tasks/record-decision copies, offline."""
 
 import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-SKILLS = ("project-work", "decision-records")
+SKILLS = ("track-tasks", "record-decision")
 LOCK = ".agents/tz-skills.lock.json"
+# Skills renamed in 2.0.0; a lock written under an old name upgrades in one sync.
+LEGACY = {"project-work": "track-tasks", "decision-records": "record-decision"}
 
 
 def sha(raw):
@@ -37,13 +40,16 @@ def managed(target, name):
 def verify(target, lock):
     if lock.get("schema") != 1 or not isinstance(lock.get("files"), dict):
         raise ValueError("invalid skill lock")
+    used = set()
     for name, expected in lock["files"].items():
-        if not any(name.startswith(f".agents/skills/{skill}/") for skill in SKILLS):
+        skill = next((x for x in (*SKILLS, *LEGACY) if name.startswith(f".agents/skills/{x}/")), None)
+        if skill is None:
             raise ValueError(f"unexpected managed file: {name}")
+        used.add(skill)
         path = managed(target, name)
         if not path.is_file() or sha(path.read_bytes()) != expected:
             raise ValueError(f"managed file changed or missing: {name}")
-    for skill in SKILLS:
+    for skill in sorted(used):
         path = managed(target, f".agents/skills/{skill}")
         if path.exists():
             for file in path.rglob("*"):
@@ -118,12 +124,14 @@ def synchronize(target, source=None, revision=None, apply=False, check=False):
         if (link.exists() or link.is_symlink()) and (not link.is_symlink() or os.readlink(link) != f"../../.agents/skills/{skill}"):
             raise ValueError(f"discovery collision: {link}")
     remove = oldfiles - set(lock["files"])
+    legacy = [x for x in LEGACY if any(name.startswith(f".agents/skills/{x}/") for name in oldfiles)]
     changes = {name: raw for name, raw in output.items() if not (target / name).exists() or (target / name).read_bytes() != raw}
-    report = {"revision": lock["source_revision"], "write": sorted(changes), "remove": sorted(remove)}
+    report = {"revision": lock["source_revision"], "write": sorted(changes), "remove": sorted(remove),
+              "rename": {x: LEGACY[x] for x in legacy}}
     if not apply:
         return report
     backup = {name: (target / name).read_bytes() if (target / name).exists() else None for name in changes.keys() | remove}
-    made_links = []
+    made_links, dropped_links, dropped_dirs = [], [], []
     try:
         for name, raw in changes.items():
             path = managed(target, name)
@@ -131,6 +139,19 @@ def synchronize(target, source=None, revision=None, apply=False, check=False):
             path.write_bytes(raw)
         for name in remove:
             managed(target, name).unlink()
+        for old in legacy:
+            link = target / ".claude/skills" / old
+            if link.is_symlink():
+                dropped_links.append((link, os.readlink(link)))
+                link.unlink()
+            directory = managed(target, f".agents/skills/{old}")
+            for cache in sorted(directory.rglob("__pycache__")):
+                shutil.rmtree(cache)
+            for sub in sorted((x for x in directory.rglob("*") if x.is_dir()), reverse=True):
+                sub.rmdir()
+                dropped_dirs.append(sub)
+            directory.rmdir()
+            dropped_dirs.append(directory)
         for skill in SKILLS:
             link = target / ".claude/skills" / skill
             link.parent.mkdir(parents=True, exist_ok=True)
@@ -144,9 +165,13 @@ def synchronize(target, source=None, revision=None, apply=False, check=False):
             if raw is None:
                 path.unlink(missing_ok=True)
             else:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(raw)
         for link in made_links:
             link.unlink()
+        for link, destination in dropped_links:
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(destination)
         raise
     return report
 

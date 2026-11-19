@@ -17,7 +17,7 @@ and handoffs in comments rather than a session log.
 
 ```markdown
 ---
-id: beschattung-01
+id: shading-01
 dependencies: []
 related: []
 recurrence: null

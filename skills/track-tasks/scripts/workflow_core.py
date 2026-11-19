@@ -1,4 +1,4 @@
-"""Configuration and task records shared by offline project-work tools."""
+"""Configuration and task records shared by offline track-tasks tools."""
 
 import copy
 import datetime as dt
@@ -89,8 +89,11 @@ def defaults(layout):
 def config(root, filename):
     value = load_yaml(safe_path(root, filename).read_text())
     expected = set(defaults("human"))
-    if not isinstance(value, dict) or set(value) != expected:
-        raise WorkflowError(f"configuration must contain exactly: {', '.join(sorted(expected))}")
+    if not isinstance(value, dict) or not expected <= set(value) <= expected | {"exclude"}:
+        raise WorkflowError(f"configuration must contain exactly: {', '.join(sorted(expected))} (optional: exclude)")
+    exclude = value.setdefault("exclude", [])
+    if not isinstance(exclude, list) or any(not isinstance(x, str) or not re.fullmatch(r"[^/\\.][^/\\]*|\.[^/\\.][^/\\]*", x) for x in exclude):
+        raise WorkflowError("exclude must list single directory names")
     if value["schema"] != 1 or value["profile"] not in ("general", "development"):
         raise WorkflowError("unsupported schema or profile")
     if value["closure"] not in ("archive", "compact"):

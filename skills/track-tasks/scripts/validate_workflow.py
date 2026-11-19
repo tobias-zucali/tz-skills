@@ -6,15 +6,16 @@ from pathlib import Path
 import yaml
 from workflow_core import WorkflowError, config, field, prefix, registry_rows, safe_path, task, valid_due
 
-IGNORED = {".git", "node_modules", ".venv", ".tools", ".agents", ".claude", "build", "build-check", "build-prod", "build-local", ".next", ".next-runs", ".tmp", "daten", "output", "inventory"}
+IGNORED = {".git", "node_modules", ".venv", ".tools", ".agents", ".claude", ".next", "__pycache__"}
 
 
-def markdown_files(root):
+def markdown_files(root, exclude=()):
+    ignored = IGNORED | set(exclude)
     for item in root.iterdir():
         if item.is_symlink():
             continue
-        if item.is_dir() and item.name not in IGNORED:
-            yield from markdown_files(item)
+        if item.is_dir() and item.name not in ignored:
+            yield from markdown_files(item, exclude)
         elif item.is_file() and item.suffix == ".md":
             yield item
 
@@ -179,7 +180,7 @@ def inspect(root, filename):
         visit(identifier)
     if cfg["closure"] == "compact":
         marker = "/" + cfg["tasks"] + "/" + cfg["buckets"]["closed"] + "/"
-        for path in markdown_files(root):
+        for path in markdown_files(root, cfg["exclude"]):
             if re.search(r"\]\([^)]*" + re.escape(marker), path.read_text()):
                 error(path, f"links to removed {cfg['tasks']}/{cfg['buckets']['closed']}/ path")
     return {"errors": errors, "projects": spec_count, "active": active, "closed": closed}

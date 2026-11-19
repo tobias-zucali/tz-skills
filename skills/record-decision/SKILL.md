@@ -1,15 +1,16 @@
 ---
-name: decision-records
-description: Document, reassess, or supersede consequential project decisions with reasons, alternatives and evidence. Use for organizational or purchasing choices and architecture decision records; keep accounting and other domain-owned decisions in their specialist systems.
+name: record-decision
+description: Document, reassess, or supersede consequential project decisions with reasons, alternatives and evidence. Use when the user wants to record, revisit or replace a decision, for organizational or purchasing choices and architecture decision records; keep accounting and other domain-owned decisions in their specialist systems.
 ---
 
-# Decision records
+# Record decision
 
 Read project agent instructions and the named workflow YAML. They determine
 language, decision profile, storage and domain-owned sources. Locate related
 decisions before researching; read their rationale and check whether it still holds.
 If no workflow YAML is configured, use explicit project rules for profile and path;
-settle only unresolved choices with the user. This skill can operate on its own.
+settle only unresolved choices with the user. This skill can operate on its own; the `decisions` block of that YAML
+(schema in the track-tasks skill, `references/setup.md`) is its only dependency.
 Existing records are current choices, not immunity from reassessment. If a proposal
 conflicts with one, name the conflict and supporting evidence explicitly.
 
@@ -37,7 +38,7 @@ preserve unrelated existing documents. Show the diff or resulting record.
 
 When superseding a choice, link predecessor and successor and preserve the original
 choice and primary rationale. Keep operational instructions at their current source
-of truth. Record unresolved implementation work as tasks, following project-work
+of truth. Record unresolved implementation work as tasks, following track-tasks
 when available; do not maintain an extra task list in the decision.
 
 ## Definition of done

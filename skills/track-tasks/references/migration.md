@@ -7,8 +7,8 @@ inventories in memory; it writes no files.
 ## Existing local issue tracker
 
 ```sh
-python3 SKILL_DIR/scripts/project_work.py migrate --root PROJECT --config CONFIG
-python3 SKILL_DIR/scripts/project_work.py migrate --root PROJECT --config CONFIG --decisions REVIEW.json --apply
+python3 SKILL_DIR/scripts/track_tasks.py migrate --root PROJECT --config CONFIG
+python3 SKILL_DIR/scripts/track_tasks.py migrate --root PROJECT --config CONFIG --decisions REVIEW.json --apply
 ```
 
 The plain adapter recognizes `Issue ID:` and optional `Blocked by:` in task bodies

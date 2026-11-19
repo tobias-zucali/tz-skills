@@ -3,14 +3,14 @@
 Offer two starting layouts, then adapt names and paths to the user's project.
 
 ```text
-projekte/                         .scratch/
-  beschattung/                     feature/
-    übersicht.md                     spec.md
-    aufgaben/                        issues/
-      offen/                           backlog/
-      in-arbeit/                       doing/
-      abgeschlossen/               closed-issues.md
-    entscheidungen/              docs/adr/
+projekte/                          .scratch/
+  heating/                           feature/
+    übersicht.md                       spec.md
+    aufgaben/                          issues/
+      offen/                             backlog/
+      in-arbeit/                         doing/
+      abgeschlossen/                   closed-issues.md
+    entscheidungen/                  docs/adr/
 ```
 
 The left layout uses the general profile and archive closure. The right uses the
@@ -19,7 +19,7 @@ use either profile and closure policy. Keep existing directory names when useful
 
 Use one workflow YAML, named by the project's agent instructions. The CLI requires
 its project-relative path explicitly; `--root` defaults to the current directory.
-Generate a preview with `project_work.py setup --layout human|development`.
+Generate a preview with `track_tasks.py setup --layout human|development`.
 `--apply` writes the configuration only; it creates no empty project directories.
 Existing differing configuration is a migration, not a setup overwrite.
 
@@ -48,6 +48,11 @@ decisions:
   path: '{project}/entscheidungen'
 ```
 
+Optional `exclude: [name, ...]` lists extra directory names (generated output,
+build copies) whose Markdown the link check, link rewriting and migration inventory
+skip, at any depth. Dependency, VCS and tool folders (`.git`, `node_modules`,
+`.venv`, `.tools`, `.agents`, `.claude`, `.next`, `__pycache__`) are always skipped.
+
 `registry` is relative to `root` and used for compact closure. Archive tasks keep
 their closure metadata in the task file. Decision paths are project-relative;
 `{project}` expands to the owning project directory beneath `root`. Root, overview,
@@ -71,8 +76,8 @@ Python 3.9+ and PyYAML are tool requirements. Install the pinned requirements in
 a tools virtual environment, separately from application dependencies:
 
 ```sh
-python3 -m venv .tools/project-work
-.tools/project-work/bin/python -m pip install -r SKILL_DIR/scripts/requirements.txt
+python3 -m venv .tools/track-tasks
+.tools/track-tasks/bin/python -m pip install -r SKILL_DIR/scripts/requirements.txt
 ```
 
 Ignore `.tools/`. Existing Python with the pinned dependency also works. Tool runs

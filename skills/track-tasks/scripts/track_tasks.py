@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from workflow_core import WorkflowError, defaults, safe_path, yaml
+from workflow_core import WorkflowError, config, defaults, safe_path, yaml
 from validate_workflow import inspect
 from migrate_workflow import apply_changes, plan_migration
 
@@ -15,7 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("setup", "check", "migrate"))
     parser.add_argument("--root", default=".")
-    parser.add_argument("--config", default="project-work.yaml")
+    parser.add_argument("--config", default="track-tasks.yaml")
     parser.add_argument("--layout", choices=("human", "development"), default="human")
     parser.add_argument("--from-config")
     parser.add_argument("--decisions", help="JSON mapping of reviewed plain closures")
@@ -45,7 +45,7 @@ def main():
     if summary["unresolved"]:
         return 2
     if args.apply:
-        apply_changes(root, changes, original)
+        apply_changes(root, changes, original, config(root, args.config)["exclude"])
     return 0
 
 

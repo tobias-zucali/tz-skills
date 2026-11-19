@@ -24,10 +24,10 @@ across machines instead of copied into each agent's skills directory.
   prose-based judgment, explicitly flagged, if it has none) and suggests
   concrete improvements.
 
-- **project-work** — configure, maintain, migrate and check local projects and
+- **track-tasks** — configure, maintain, migrate and check local projects and
   tasks. Offers adjustable human-readable and development layouts, archive or
   compact closure, stable IDs and offline validation.
-- **decision-records** — record and reassess organizational, procurement and
+- **record-decision** — record and reassess organizational, procurement and
   architecture choices, using a general or ADR profile and project-owned evidence.
 
 See `docs/SKILL_DESIGN.md` for how to write a skill in this repo, including
@@ -208,13 +208,13 @@ release. The versioned commit and its message are the release record.
 
 The two workflow skills can be used from versioned project copies, including
 sessions without an installed plugin. Their source of truth is this repository.
-Use the setup instructions in `skills/project-work/references/setup.md` to choose
+Use the setup instructions in `skills/track-tasks/references/setup.md` to choose
 an adjustable layout and configure record ownership.
 
 ```sh
-python3 skills/project-work/scripts/sync_skills.py --source . --revision COMMIT --target PROJECT
-python3 skills/project-work/scripts/sync_skills.py --source . --revision COMMIT --target PROJECT --apply
-python3 PROJECT/.agents/skills/project-work/scripts/sync_skills.py --check --target PROJECT
+python3 skills/track-tasks/scripts/sync_skills.py --source . --revision COMMIT --target PROJECT
+python3 skills/track-tasks/scripts/sync_skills.py --source . --revision COMMIT --target PROJECT --apply
+python3 PROJECT/.agents/skills/track-tasks/scripts/sync_skills.py --check --target PROJECT
 ```
 
 Synchronization previews by default, pins the source revision and hashes, protects
