@@ -11,8 +11,10 @@ autopilot: never rush ahead of what the user has confirmed.
 
 Before anything else, check for `GUIDE_ME.md` in the current working directory.
 
-- **If it exists**: read it. Summarize the current state (done / in progress / open)
-  back to the user and ask whether to resume this guide, append new tasks to it, or
+- **If it exists**: read it and run the [resume check](#resume-check) before any
+  state summary or question. Correct verified factual drift and compact in the same
+  turn; report the lint result and what changed, then summarize done / in progress /
+  open. Ask whether to resume this guide, append new tasks to it, or
   start a fresh one (which replaces it — confirm before overwriting). Honour its mode
   line (see [Pace modes](#pace-modes)) and its format (step list or programme, see
   section 4). A guide whose mode line names a coordinator also follows the
@@ -21,6 +23,45 @@ Before anything else, check for `GUIDE_ME.md` in the current working directory.
   default to appending the new tasks to the open list rather than replacing it,
   unless they say otherwise.
 - **If none exists**: proceed to step 1.
+
+### Resume check
+
+Use today's date in the user's timezone. Before asking the user anything:
+
+1. Reconcile every dated or derivable fact in `Current state` (or equivalent state
+   entries in a step-list guide) with its live source: Git, the owning tracker,
+   deployment checks. Re-read linked records for open steps. Inspect commands before
+   running them; derive state with read-only checks, not deployments or other changes.
+   A date or a command in the guide is evidence to check, not proof it is still true.
+   The one permitted exception is refreshing remote Git refs (a fetch) when access
+   permits; otherwise identify remote Git claims as locally cached, not verified
+   remote state.
+2. Lint the whole guide for these defects:
+   - past due dates or gates on open work (not historical start, completion, or
+     verification dates); flag them as overdue, never silently move the deadline;
+   - work completed in its owning tracker or Git but still open here; verify the
+     whole step's outcome, including any user acceptance, before marking it done.
+     With Git or tracker evidence but no recorded acceptance, keep the step open and
+     make its next action "awaiting acceptance of <commit or record>";
+   - missing file, issue, ADR, or link targets; distinguish a missing target from
+     one that cannot be checked with available access;
+   - duplicate state descriptions or competing priority, sequence, or resume blocks;
+   - file, step, or track sizes over the limits below, and volatile facts without
+     a derivation command or an explicit `verified YYYY-MM-DD` marker.
+3. Correct factual drift in place and apply the compaction rules in section 4;
+   keep a before/after mapping of open items so none disappear. Factual corrections
+   and duplicate removal do not require plan approval; changes to scope still follow
+   section 3. If a source is inaccessible, replace the current-truth assertion with
+   `unverified` and the check still needed; retain any last verified date as history.
+   When two entries conflict and neither source can settle it (owner, priority, date),
+   keep the value from the step's track entry, adopt the later-dated order, and list
+   the conflict under `Open user items`.
+   Do not invent a result, declare blocked work done, or ask the user to supply facts
+   you can check yourself.
+4. Report a short lint result before the state summary: overdue items, corrected
+   stale claims, broken references, duplicate sections merged, compaction counts,
+   and unresolved checks (or explicitly say no defects found). Ask only about
+   remaining user decisions after the guide has been reconciled.
 
 ## 1. Gather the input
 
@@ -81,6 +122,8 @@ For each step, in order:
 2. Update `GUIDE_ME.md` to reflect the result. Separately, update the in-session task
    list too, if the agent has one — this is its own action, not a detail folded into
    the `GUIDE_ME.md` update; skipping it is easy to do silently and easy to miss.
+   Check file, step, and track sizes and compact over-limit content in this same
+   turn, including in an ongoing programme with no phase boundary.
 3. Report the concrete result of this step (what happened, what it produced, any
    problems hit) — concisely, no filler.
 4. **Stop and wait** (step mode; for auto mode see [Pace modes](#pace-modes)).
@@ -190,17 +233,23 @@ Started: <date> · compacted <date>
 Mode: <mode line, see Pace modes>
 
 ## Current state (<date>)
-- <what is live or true now, with the references that prove it>
+- <current fact; derivation command or source + verified YYYY-MM-DD>
 
 ## Next steps, in order
-1. <step> — (agent) <part> · (user) <part>
+1. <track step ID or link; order defines priority>
 
 ## Open user items
-- <decisions, approvals, or actions only the user can take>
+- <reference to the step waiting on the user; no duplicate description>
 
 ## Track <X> — <name>
-- [ ] <step or issue> — <state>
+- [ ] <ID> — (agent) <one-sentence next action> (<owner record link>)
 ```
+
+Describe each step once, in its track; `Next steps` orders references to those
+steps, and `Open user items` references those waiting on the user. For a step with
+no track, put its sole description in `Next steps`. Priority is position in this single
+ordered list, optionally marked `[priority]`; do not add `Priority`, `Proposed
+sequence`, or `Resume` sections with a rival state or plan.
 
 ### Keep it current and small
 
@@ -210,29 +259,58 @@ whole file, and a file that only grows soon contradicts itself.
 - **Pointers, not copies.** Keep the details in the project's own records (issues,
   docs, tests, Git history) and link to them; the guide holds sequence, state, and
   pointers. Test procedures, measured values, and operating notes belong in the
-  project's documentation, not in the guide.
+  project's documentation, not in the guide. Each step is at most one sentence with
+  an owner `(user)` / `(agent)` (both if needed), next action, and a link. Anything
+  beyond that — checklists, test procedures, measurements, sub-decisions — belongs
+  in the issue, ADR, or other record that owns the work. Move unique details there
+  before shortening the guide; preserve constraints and acceptance requirements. If
+  no owning record exists, write the full text to a sibling review-draft file next to
+  `GUIDE_ME.md`, point to it from the step, and list it for the user to place.
+- **Derive volatile facts.** Commit SHAs, branch positions, versions, deployment
+  state, and inventories of worktrees, sessions, or PRs need a read-only derivation
+  command (e.g. `git rev-parse --short origin/main`) or a source with an explicit
+  `verified YYYY-MM-DD` marker on the state entry. A section's date alone is not
+  enough. Prefer a command or link over a copied inventory; regenerate it when
+  needed. Keep only active coordination entries required to avoid conflicting work,
+  verified on resume and at session start/finish; put large inventories in their
+  owning system. Never present an old recorded value as a freshly checked result.
 - **One state, updated in place.** The step list (and in the programme format the
   `Current state` section) is the only description of where things stand. When the
   state changes, rewrite it there; never add a second dated state, resume, or
-  "proposed sequence" section beside it. When new work joins the guide, merge its
-  steps into the existing lists.
+  "proposed sequence" or "priority" section beside it. When new work joins the
+  guide, merge its steps into the existing lists.
 - **Notes are not a log.** Write a finding to its proper home (the project's docs,
   the step's Done entry, the tracker) in the same update. Notes keep only what an open
   step still needs, and an entry goes when its step is done and the entry is recorded
   elsewhere.
 - **Done is one line.** Record a finished step as its outcome in one line plus a
   pointer to where the details live.
-- **Compact instead of growing.** At the end of a phase, and whenever the file passes
-  about 150 lines or 15 KB (starting values, not limits), compact it in the same turn:
+- **Fixed size limits.** Keep the whole file at most **120 physical lines and
+  15,000 UTF-8 bytes**, each step at most **200 characters** on one physical line
+  (including its marker and link), and each track at most **15 physical lines**
+  (heading through the line before the next heading). Do not wrap a step to evade
+  its limit. Check on creation, every resume, after every step/update, and at phase
+  end. These are fixed limits, not configurable mode-line defaults. In a step-list
+  guide, which has no tracks, the file and per-step limits apply and the track limit
+  does not; keep each step's detail in its owning record. Per-track limits are
+  maxima, not allowances: the file limits still hold when many tracks exist.
+- **Compact instead of growing.** When any limit is exceeded, compact in the same turn:
   remove finished items that are recorded durably elsewhere (Git history, a
   closed-issues list, the tracker, the project's docs), and update the `compacted
   <date>` stamp in the header. Compaction removes and shortens; it never changes what
   an item says. A Done entry may shrink to its one-line outcome once its details are
   at the pointer. Anything not yet recorded elsewhere moves to its proper home first
   (as in section 5). If the proper home is a tracked file, propose that move for the
-  user's review and keep the entry in Notes until it is accepted; the next step need
-  not wait for it. A note that is obsolete and has no proper home is listed for the
-  user to drop, not moved.
+  user's review; retain the detail in a separate review draft and leave a short
+  pointer in Notes until accepted. The next step need not wait for it. A note that
+  is obsolete and has no proper home is listed for the user to drop, not moved.
+  Compare open items before and after (including paused work and unchecked items
+  outside step lists); every item must remain or map to a linked owning record.
+  Resume-time compaction edits only `GUIDE_ME.md`; a move into a tracked file stays
+  a proposal for the user's review. If the open work alone (or many tracks together)
+  exceeds the limits, move its full descriptions to an
+  owning backlog or review draft and retain ordered group pointers and the next
+  actions here. Never drop work, scope, dependencies, or user decisions to fit.
 - **Merging duplicate states is not a plan revision** when it only renames or
   regroups the same open work (an older step list folded into a newer one). Report
   the mapping. If merging drops or adds work, it is a revision (section 3, item 6).
@@ -279,8 +357,15 @@ programme is done.
       every step (not reconstructed only at the end).
 - [ ] `GUIDE_ME.md` describes the state once and consistently: its current state,
       step lists, and open items agree; Done entries are one line with a pointer;
-      Notes hold only what open steps need; and it was compacted at each phase end
-      or when it passed the size trigger.
+      Notes hold only what open steps need; priorities use the single ordered list.
+- [ ] On resume, dated/derivable state and open-step records were rechecked before
+      any summary or question; lint results and factual corrections were reported,
+      with overdue items and inaccessible sources explicitly identified.
+- [ ] After creation, resume, and each update, the guide meets the 120-line /
+      15,000-byte, 200-character-step, and 15-line-track limits; compaction preserves
+      every open item directly or through a mapped owning record. Step details live
+      with their owner, and volatile state has a derivation or verification marker
+      or is explicitly unverified with the outstanding source check named.
 - [ ] In a git-versioned directory, `GUIDE_ME.md` is excluded from accidental
       commits (already ignored, newly excluded, or the user explicitly chose to
       track it).

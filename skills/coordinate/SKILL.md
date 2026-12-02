@@ -12,8 +12,9 @@ usually draw on the same usage window, so that window is the budget this skill s
 Apply this skill in proportion. Its purpose is less total cost for a trustworthy
 result; drop any part that costs more than it saves for the work at hand (a short
 coordination needs no rotation and no cost notes). Numbers below are starting values,
-not limits: the user or the state file can set others, and they need a fresh look when
-models, context windows, caching, pricing, or quotas change.
+not limits. The user or the state file can set other budget thresholds, and they need
+a fresh look when models, context windows, caching, pricing, or quotas change.
+(`guide-me`'s guide-size limits are the exception: they are fixed.)
 
 ## 0. Set up
 
@@ -24,7 +25,10 @@ models, context windows, caching, pricing, or quotas change.
    rules: the skill that defines it, or the project's documentation for it (a tracker
    guide, a contributing file, the project's agent instructions). If a system has no
    documented rules, ask the user how it is kept before writing to it. Read the state
-   and the items it points to — not the whole tracker.
+   and the items it points to — not the whole tracker. For `GUIDE_ME.md`, run
+   `guide-me`'s resume check, correct factual drift and compact first. Read and report
+   its lint result before summarizing state, asking questions, or delegating work;
+   unresolved checks must be explicit in any affected brief.
 2. Settle the pace without stopping to ask about it. Coordination decides how work is
    routed, not how often the user is consulted; running without confirmation pauses is
    opt-in.
@@ -80,7 +84,9 @@ Write state through each system's own rules, not a format of your own:
 - **`GUIDE_ME.md`**: follow the `guide-me` skill — update it after every step
   (sections 3 and 4), keep the programme format, compact only items already recorded
   elsewhere, never rewrite a finished item, and mirror the step list into the agent's
-  task list if it has one.
+  task list if it has one. Apply its fixed limits (120 lines / 15,000 UTF-8 bytes
+  overall, 200 characters per step, 15 lines per track) at resume and every update,
+  even mid-programme; preserve open work through owning-record pointers.
 - **Any other system**: follow its owning rules for item states, transitions,
   comments, and closing (for example, move an issue through the lifecycle its tracker
   documentation defines, rather than editing a status line by hand).
@@ -100,10 +106,12 @@ session learns its role from its brief. What the state must show, in every mode 
 in whatever form the owning rules allow, is the work in flight: each running
 delegated session, what it is doing, the files or items it touches, and where its
 result will arrive. Any later session, coordinated or not, can then see what not to
-touch. Remove an entry when its session finishes. Delegated sessions that write to a
-shared system follow the same owning rules; name them in the brief. When the
-coordinator alone owns a file (usually `GUIDE_ME.md`), sessions report back and the
-coordinator writes it.
+touch. For a guide, keep only these active entries with a verification date or live
+derivation; regenerate full session/worktree/PR inventories from their owning system
+instead of copying them into the guide. Remove an entry when its session finishes.
+Delegated sessions that write to a shared system follow the same owning rules;
+name them in the brief. When the coordinator alone owns a file (usually
+`GUIDE_ME.md`), sessions report back and the coordinator writes it.
 
 ## 3. Spend the budget at checkpoints
 
@@ -251,6 +259,9 @@ as the `guide-me` skill describes.
 - [ ] Each coordination system was written through its owning rules (for
       `GUIDE_ME.md`, the `guide-me` skill) and updated at every verified result,
       user decision, session start or finish, and accepted plan revision.
+- [ ] Before delegating from an existing guide, its resume lint result was read and
+      reported, factual drift corrected, unresolved checks surfaced, and size limits
+      met without losing open work; the same limits were checked at every update.
 - [ ] Running delegated sessions, with what each touches, were in the state for as
       long as they ran, not only at handover.
 - [ ] At rotation or close-out, the state file holds current state, next steps, open
