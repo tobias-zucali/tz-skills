@@ -17,7 +17,8 @@ reads this format, independent of that packaging.
 - The track-tasks tools use Python 3.9+ and the pinned dependency in
   `skills/track-tasks/scripts/requirements.txt`. Run their behavioral tests with
   `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` in that
-  tools environment. Other skills use Markdown instructions.
+  tools environment. The guide-me lint script uses only the Python standard
+  library; the same test command covers it. Other skills use Markdown instructions.
 - Structurally validate every changed skill with
   `uv run --with pyyaml python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py <skill-directory>`.
   Run this command normally first. If it fails because the sandbox cannot

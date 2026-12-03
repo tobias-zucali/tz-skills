@@ -14,7 +14,8 @@ across machines instead of copied into each agent's skills directory.
 - **guide-me** — step-by-step guided walkthrough of a task list,
   setup process, or multi-part goal. Tracks progress in `GUIDE_ME.md` and pauses
   for confirmation after each step, or runs in auto mode when the user sets that
-  mode; a programme format keeps long multi-track work resumable.
+  mode; a programme format keeps long multi-track work resumable, and a bundled
+  lint script checks its size limits, step IDs and wording, and links.
 - **coordinate** — runs long work as a coordinator that delegates
   implementation, reviews, and test runs to separate sessions, keeps state in
   `GUIDE_ME.md`, and spends the context and usage budget at checkpoints.

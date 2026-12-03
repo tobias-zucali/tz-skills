@@ -84,9 +84,11 @@ Write state through each system's own rules, not a format of your own:
 - **`GUIDE_ME.md`**: follow the `guide-me` skill — update it after every step
   (sections 3 and 4), keep the programme format, compact only items already recorded
   elsewhere, never rewrite a finished item, and mirror the step list into the agent's
-  task list if it has one. Apply its fixed limits (120 lines / 15,000 UTF-8 bytes
-  overall, 200 characters per step, 15 lines per track) at resume and every update,
-  even mid-programme; preserve open work through owning-record pointers.
+  task list if it has one. Apply its fixed limits (100 non-blank lines / 15,000 UTF-8
+  bytes overall, 200 characters per step, 15 non-blank lines per track) and run its
+  lint script at resume and every update, even mid-programme; preserve open work
+  through owning-record pointers, and follow its rules for moving details out and for
+  a single writer.
 - **Any other system**: follow its owning rules for item states, transitions,
   comments, and closing (for example, move an issue through the lifecycle its tracker
   documentation defines, rather than editing a status line by hand).
@@ -261,7 +263,8 @@ as the `guide-me` skill describes.
       user decision, session start or finish, and accepted plan revision.
 - [ ] Before delegating from an existing guide, its resume lint result was read and
       reported, factual drift corrected, unresolved checks surfaced, and size limits
-      met without losing open work; the same limits were checked at every update.
+      met without losing open work, or the entries awaiting a move reported; the same
+      limits were checked at every update.
 - [ ] Running delegated sessions, with what each touches, were in the state for as
       long as they ran, not only at handover.
 - [ ] At rotation or close-out, the state file holds current state, next steps, open
