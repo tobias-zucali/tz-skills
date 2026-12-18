@@ -207,6 +207,9 @@ the same turn share one update). Suggested format:
 ```markdown
 # Guide: <short title>
 
+Maintained with the `guide-me` skill. It holds step order, state and pointers;
+details live in their owning records. After editing, run the skill's `lint_guide.py`.
+
 Started: <date>
 
 ## Done
@@ -241,6 +244,9 @@ when the user asks for it:
 
 ```markdown
 # Guide: <short title>
+
+Maintained with the `guide-me` skill. It holds step order, state and pointers;
+details live in their owning records. After editing, run the skill's `lint_guide.py`.
 
 Started: <date> · compacted <date>
 
@@ -297,6 +303,9 @@ its topic in chat, in Git history, and in the tracker:
 Both formats follow these rules. Every resume and every delegated session reads the
 whole file, and a file that only grows soon contradicts itself.
 
+- **Header.** The lines under the title name the skill, its main rule and the lint
+  script, as in the formats above, so a session that edits the file without loading
+  the skill follows them too. Add them to a guide that lacks them on the next write.
 - **Pointers, not copies.** Keep the details in the project's own records (issues,
   docs, tests, Git history) and link to them; the guide holds sequence, state, and
   pointers. Test procedures, measured values, and operating notes belong in the
@@ -387,7 +396,8 @@ your change to the new content; if the two conflict, keep the file as it is and 
 
 `scripts/lint_guide.py` in this skill's directory (Python 3.9+, standard library
 only, read-only) checks the size limits, heading spacing, wrapped steps, track headings and step
-IDs, open entries that do not name their action, missing link targets and, for a tracked guide, link
+IDs, open entries that do not name their action, Git status wording such as “pushed” or
+“merged”, missing link targets and, for a tracked guide, link
 targets its commit would miss:
 
 ```sh

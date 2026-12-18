@@ -26,6 +26,10 @@ CODE_SPAN = re.compile(r"`[^`]*`")
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]+:")
 TRACK_TITLE = re.compile(r"^Track ([A-Z]{2,8})(?:\s*[—–:-]\s*\S.*)?$")
 
+# Status that Git answers itself. Past participles only, so that actions such as
+# "push and merge" pass, as do "uncommitted" warnings and commit-hash pointers.
+GIT_STATE = re.compile(r"\b(?:pushed|unpushed|merged|unmerged)\b", re.IGNORECASE)
+
 # Text that does not say what to do: markers, step IDs and pointer phrases.
 MARKERS = re.compile(r"\((?:agent|user)\)|\[priority\]", re.IGNORECASE)
 IDENTIFIER = re.compile(r"\b[A-Z]{2,8}\d+(?:\.\d+)?\b|(?:\b[^\W\d_]+[-_ ]?)?#?\b\d+[a-z]?\b|#\d+|\b[A-Z]\b")
@@ -68,6 +72,15 @@ def check_size(text, lines, findings):
     if size > MAX_BYTES:
         findings.append((0, "file-bytes", f"{size} bytes, limit {MAX_BYTES}"))
     return count, size
+
+
+def check_git_state(lines, findings):
+    for number, line, in_code in lines:
+        if in_code:
+            continue
+        match = GIT_STATE.search(INLINE_LINK.sub(lambda m: m.group(1), CODE_SPAN.sub("code", line)))
+        if match:
+            findings.append((number, "git-state", f"'{match.group(0)}' records status that Git answers; read it from Git"))
 
 
 def check_headings_and_tracks(lines, findings):
@@ -221,6 +234,7 @@ def lint(guide, tracked=False):
     lines = parse(text)
     findings = []
     count, size = check_size(text, lines, findings)
+    check_git_state(lines, findings)
     check_headings_and_tracks(lines, findings)
     check_steps(lines, findings)
     check_step_ids(lines, findings)

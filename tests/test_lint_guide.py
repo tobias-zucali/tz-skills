@@ -55,6 +55,12 @@ class LintGuideTests(unittest.TestCase):
         self.assertEqual(self.codes(CLEAN), [])
         self.assertEqual(main([str(self.root / "GUIDE_ME.md")]), 0)
 
+    def test_git_state(self):
+        for status in ("v2 is pushed on next", "PR 65 merged into next", "not merged until decided"):
+            self.assertEqual(self.codes(CLEAN + f"\nNote: {status}.\n"), ["git-state"], status)
+        allowed = "Push and merge after review; leave uncommitted files (`646f446`, `merged.md`)."
+        self.assertEqual(self.codes(CLEAN + f"\n{allowed}\n"), [])
+
     def test_step_ids(self):
         sub_step = CLEAN + "- [ ] REL2.1 — (agent) check the new key\n- [ ] REL3–REL4 — (agent) publish the release notes\n"
         self.assertEqual(self.codes(sub_step), [])
