@@ -325,6 +325,9 @@ whole file, and a file that only grows soon contradicts itself.
   needed. Keep only active coordination entries required to avoid conflicting work,
   verified on resume and at session start/finish; put large inventories in their
   owning system. Never present an old recorded value as a freshly checked result.
+  Leave out that work still awaits its commit or push: Git shows it, and the note
+  is wrong after the next commit. Note “uncommitted” only for what stays so on
+  purpose, such as local test files, with the reason.
 - **One state, updated in place.** The step list (and in the programme format the
   `Current state` section) is the only description of where things stand. When the
   state changes, rewrite it there; never add a second dated state, resume, or
